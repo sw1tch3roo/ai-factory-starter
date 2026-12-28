@@ -1,0 +1,11 @@
+{
+  "defect": {"input": "return", "before": "general", "after": "returns"},
+  "control": {
+    "input": {"except_topic": "return", "unknown_topic": "unlisted"},
+    "expected": {
+      "routes": {"billing": "billing"},
+      "fallback": "general",
+      "unknown_queue": "general"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "task_id": "route-return",
+  "replacements": {
+    "product/data/routes.json": "{\n  \"billing\": \"billing\",\n  \"return\": \"returns\",\n  \"default\": \"general\"\n}\n"
+  }
+}

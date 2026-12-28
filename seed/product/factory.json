@@ -1,0 +1,10 @@
+{
+  "mission": "Route customer requests by topic.",
+  "tasks": ["route-return"],
+  "limits": {
+    "attempts": 3,
+    "spend": 100,
+    "spend_unit": "handoffs",
+    "timeout_seconds": 2
+  }
+}

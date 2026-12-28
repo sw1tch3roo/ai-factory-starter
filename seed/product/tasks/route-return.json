@@ -1,0 +1,8 @@
+{
+  "id": "route-return",
+  "admission": "allow",
+  "format": "json",
+  "goal": "In routes.json, change only the return queue from general to returns. Keep all keys and other routes, including the general fallback for unknown topics. Keep the JSON object flat. Topics and queue names must stay strings.",
+  "context": ["product/data/routes.json"],
+  "writes": ["product/data/routes.json"]
+}

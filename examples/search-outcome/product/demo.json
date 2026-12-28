@@ -1,0 +1,6 @@
+{
+  "task_id": "search-incomplete",
+  "replacements": {
+    "product/src/outcomes.py": "OUTCOMES = {\n    \"complete_empty\": \"empty\",\n    \"complete_matches\": \"results\",\n    \"partial_read\": \"incomplete\",\n}\n"
+  }
+}

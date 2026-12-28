@@ -1,0 +1,12 @@
+{
+  "mission": "Distinguish a successful search with no matches from a partial read in the synthetic search.",
+  "tasks": [
+    "search-incomplete"
+  ],
+  "limits": {
+    "attempts": 3,
+    "spend": 3,
+    "spend_unit": "handoffs",
+    "timeout_seconds": 2
+  }
+}

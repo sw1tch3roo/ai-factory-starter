@@ -1,0 +1,17 @@
+{
+  "defect": {
+    "input": [
+      {"complete": false, "matches": 0},
+      {"complete": false, "matches": 2}
+    ],
+    "before": ["empty", "empty"],
+    "after": ["incomplete", "incomplete"]
+  },
+  "control": {
+    "input": [
+      {"complete": true, "matches": 0},
+      {"complete": true, "matches": 3}
+    ],
+    "expected": ["empty", "results"]
+  }
+}

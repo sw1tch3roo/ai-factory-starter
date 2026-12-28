@@ -1,0 +1,12 @@
+{
+  "id": "search-incomplete",
+  "admission": "allow",
+  "format": "text",
+  "goal": "Classify a partial read as incomplete at any match count. Keep empty for a completed search with no matches and results for a completed search with matches. Keep one plain assignment of a dictionary to OUTCOMES. Preserve its three existing keys and use string literals for all keys and values. Use only empty, results, and incomplete as values. The file may contain only that assignment, with no imports, calls, annotations, or other statements.",
+  "context": [
+    "product/src/outcomes.py"
+  ],
+  "writes": [
+    "product/src/outcomes.py"
+  ]
+}
