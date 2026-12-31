@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Switchyard · Factory console</title>
+  <link rel="stylesheet" href="/assets/console.css">
+  <script src="/screen.js" type="module"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to work</a>
+<header class="top" id="app-bar">
+  <div class="brand" id="brand"><span class="mark"><svg aria-hidden="true"><use href="/assets/icons.svg#yard"></use></svg></span> Switchyard</div>
+  <button id="surface-menu" class="ghost" type="button" aria-label="Workspace navigation" aria-haspopup="dialog" aria-controls="session-drawer" hidden>
+    <svg aria-hidden="true"><use href="/assets/icons.svg#work"></use></svg>
+  </button>
+  <button id="back" class="back ghost" type="button"><svg aria-hidden="true"><use href="/assets/icons.svg#back"></use></svg> Sessions</button>
+  <nav id="navigation" aria-label="Workspace" hidden>
+    <button type="button" id="work-nav" aria-current="page"><svg aria-hidden="true"><use href="/assets/icons.svg#work"></use></svg><span>Work</span></button>
+    <button type="button" id="wizard-nav"><svg aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg><span>Create factory</span></button>
+    <button type="button" id="settings-nav"><svg aria-hidden="true"><use href="/assets/icons.svg#sliders"></use></svg><span>Settings</span></button>
+  </nav>
+  <div class="environment" id="environment">
+    <span id="connection" class="status" data-tone="quiet" role="status"><span id="connection-label">Local service</span><span id="connection-short" aria-hidden="true"></span></span>
+    <details class="demo" hidden>
+      <summary>Demo<svg class="sample-icon model-chevron" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></summary>
+      <p>Starter uses a scripted executor and a real routing check. Node migration requires two registered Node/npm pairs. The amount-rule wizard and other tasks need an approved executor.</p>
+    </details>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section id="login" class="login" aria-labelledby="welcome">
+    <div class="empty-icon"><svg aria-hidden="true"><use href="/assets/icons.svg#lock"></use></svg></div>
+    <h1 id="welcome">Connect to Switchyard</h1>
+    <p>Enter the one-time code from the local launcher or service.</p>
+    <form id="pair" autocomplete="off">
+      <label for="code">Pairing code</label>
+      <input id="code" aria-describedby="pair-feedback" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p id="pair-feedback" role="status"></p>
+      <button class="primary" type="submit">Connect</button>
+    </form>
+    <p class="muted fine">Closing this tab leaves the local service running. Open the launcher to get a fresh code.</p>
+  </section>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <section id="recovery" class="recovery" aria-labelledby="recovery-title" hidden>
+    <h2 id="recovery-title">Command recovery</h2>
+    <p id="tracked" role="status"></p>
+    <div class="buttons">
+      <button type="button" id="check">Check status</button>
+      <button type="button" id="retry">Retry original request</button>
+      <button type="button" id="close-expired">Close expired request</button>
+      <button type="button" id="acknowledge">Acknowledge outcome</button>
+    </div>
+  </section>
+
+  <section id="owner-recovery" class="recovery" aria-labelledby="owner-recovery-title" hidden>
+    <h2 id="owner-recovery-title">Recent session requests</h2>
+    <ul id="owner-recovery-list"></ul>
+  </section>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside id="roster" class="roster" aria-label="Workspace">
+      <div id="roster-brand"></div>
+      <div class="roster-tools">
+        <label for="installation">Factory</label>
+        <select id="installation"></select>
+        <div class="roster-heading">
+          <h1 id="work-heading" tabindex="-1">Sessions</h1>
+          <button id="new" type="button" title="Open session"><svg aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg><span>Open session</span></button>
+        </div>
+        <div id="filter-scope" class="filter-scope">
+          <label class="sr-only" for="filter">Session filter</label>
+          <select id="filter">
+            <option value="all">All sessions</option>
+            <option value="working">Working</option>
+            <option value="decision">Needs review</option>
+            <option value="ready">Open</option>
+            <option value="finished">Ended</option>
+          </select>
+        </div>
+      </div>
+      <div id="list" class="session-list"></div>
+      <p id="list-empty" class="list-empty muted" hidden></p>
+      <button id="mobile-start" class="primary" type="button" hidden></button>
+      <footer class="roster-footer">
+        <div id="roster-navigation"></div>
+        <div id="roster-environment"></div>
+        <span id="admission" class="status" data-tone="quiet">Checking work access</span>
+        <p id="release" class="fine muted"></p>
+      </footer>
+    </aside>
+
+    <section id="detail" class="detail" aria-label="Selected session">
+      <div id="detail-empty" class="detail-placeholder">
+        <div class="empty-icon"><svg aria-hidden="true"><use href="/assets/icons.svg#yard"></use></svg></div>
+        <h2 id="empty-heading">Select a session</h2>
+        <p id="empty-copy" class="muted">Choose a session to see the agent’s task, messages and results.</p>
+        <button id="empty-action" class="primary" type="button" hidden></button>
+      </div>
+      <div id="session-panel" hidden>
+        <header class="detail-heading">
+          <div class="session-header">
+            <button id="show-sessions" class="ghost" type="button" aria-label="Sessions" aria-haspopup="dialog" aria-controls="session-drawer" title="Sessions" hidden>
+              <svg aria-hidden="true"><use href="/assets/icons.svg#work"></use></svg>
+            </button>
+            <div class="session-icon"><svg aria-hidden="true"><use id="role-icon" href="/assets/icons.svg#work"></use></svg></div>
+            <div class="session-title">
+              <div class="title-line">
+                <span id="session-workspace" class="fine" hidden></span>
+                <h2 id="session-heading" tabindex="-1"></h2>
+                <span id="session-status" class="status"></span>
+                <div id="session-environment"></div>
+              </div>
+              <p id="session-label" class="fine muted"></p>
+            </div>
+            <div class="session-controls">
+              <button id="context-toggle" class="icon-button ghost" aria-controls="inspector" aria-expanded="false" type="button" title="Session details">
+                <svg aria-hidden="true"><use href="/assets/icons.svg#inspector"></use></svg><span>Details</span>
+              </button>
+              <button id="stop" class="danger" type="button">Stop turn</button>
+              <details id="session-options" class="options">
+                <summary><svg aria-hidden="true"><use href="/assets/icons.svg#more"></use></svg><span>Options</span></summary>
+                <div class="options-list">
+                  <button id="route" type="button">Change task</button>
+                  <button id="edit" type="button">Edit goal</button>
+                  <button id="close-session" type="button">Close session</button>
+                  <button id="revoke" class="danger" type="button">Revoke session</button>
+                </div>
+              </details>
+            </div>
+          </div>
+          <p id="session-action" class="current-action"></p>
+          <p id="control-limit" class="muted fine"></p>
+          <button id="rebind" type="button" hidden>Bind current task</button>
+        </header>
+
+        <div id="result-switch" class="result-switch" hidden aria-label="Session view">
+          <button type="button" id="result-conversation">Conversation</button>
+          <button type="button" id="result-evidence">Result</button>
+        </div>
+        <section id="proof" class="proof" aria-labelledby="proof-title" hidden>
+          <div class="proof-title"><svg aria-hidden="true"><use href="/assets/icons.svg#check"></use></svg><h3 id="proof-title" tabindex="-1">Verification</h3></div>
+          <p id="proof-summary"></p>
+          <div id="proof-evidence"></div>
+          <div id="review-next" class="review-next" hidden>
+            <p id="review-next-copy"></p>
+            <button id="reviewer-session" class="primary" type="button"></button>
+          </div>
+          <div class="buttons proof-actions">
+            <button id="inspect" type="button">View checked result</button>
+            <button id="approve" class="primary" type="button">Approve result</button>
+            <button id="reject" class="ghost danger" type="button">Reject result</button>
+          </div>
+        </section>
+
+        <div class="session-body">
+          <section class="conversation" aria-labelledby="conversation-heading">
+            <div class="section-title">
+              <h3 id="conversation-heading">Conversation</h3>
+              <span id="recipient" class="fine muted"></span>
+              <button id="jump-to-message" class="ghost" type="button" hidden>Write message</button>
+            </div>
+            <div id="history-problem" class="inline-problem" hidden>
+              <p id="history-notice" role="status"></p>
+              <button type="button" id="history-retry">Retry history</button>
+            </div>
+            <div id="thread" class="thread" tabindex="0" aria-label="Conversation history">
+              <button id="earlier" type="button" hidden>Show earlier messages</button>
+              <ol id="messages" class="messages" aria-label="Messages and replies"></ol>
+              <p id="message-status" class="fine muted" role="status"></p>
+              <p id="reply-status" class="sr-only" role="status"></p>
+              <ol id="milestones" class="milestones" aria-label="Recent agent activity"></ol>
+            </div>
+            <form id="compose">
+              <label id="message-label" for="message">Message this agent</label>
+              <textarea id="message" rows="2" maxlength="1200" autocomplete="off" aria-describedby="compose-help"></textarea>
+              <div class="compose-footer">
+                <button id="sessions-switch" class="ghost" type="button" hidden>Sessions</button>
+                <button id="turn-model" class="ghost model-control" type="button" aria-haspopup="dialog"><svg class="sample-icon" aria-hidden="true"><use href="/assets/icons.svg#agent"></use></svg><span id="turn-model-name">Model</span><span id="turn-model-state"></span><svg class="sample-icon model-chevron" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg></button>
+                <span id="compose-model" class="fine muted"></span>
+                <button id="send" class="primary" type="submit"><svg class="sample-icon" aria-hidden="true"><use href="/assets/icons.svg#send"></use></svg><span id="send-label">Send message</span></button>
+              </div>
+              <div id="continue-draft-panel" hidden>
+                <p id="continue-draft-help" class="fine muted"></p>
+                <button id="continue-draft" type="button">Copy draft to a new session</button>
+              </div>
+              <p id="draft-state" class="fine muted" role="status"></p>
+              <p id="compose-help" class="fine muted" role="status"></p>
+              <button id="restore-draft" class="ghost" type="button" hidden>Use earlier text</button>
+            </form>
+          </section>
+
+          <aside id="inspector" class="context" aria-label="Task context" hidden>
+            <section class="session-meta" aria-labelledby="task-context">
+              <div class="section-title"><h3 id="task-context" tabindex="-1">Task context</h3></div>
+              <p id="session-full-title" hidden></p>
+              <p id="goal"></p>
+              <dl>
+                <div><dt>Pinned route</dt><dd id="pinned-route"></dd></div>
+                <div><dt>Next choice</dt><dd id="next-route"></dd></div>
+                <div><dt>Applied selection</dt><dd id="applied-route"></dd></div>
+                <div><dt>Provider observation</dt><dd id="bound-model"></dd></div>
+                <div><dt>Budget</dt><dd id="budget"></dd></div>
+              </dl>
+              <details class="disclosure">
+                <summary>Session details</summary>
+                <p id="revision"></p>
+              </details>
+            </section>
+            <details class="activity disclosure">
+              <summary><span>Activity</span><span id="activity-latest" class="fine muted"></span></summary>
+              <ol id="events" class="events" aria-label="Latest session activity"></ol>
+            </details>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="oss-work" class="oss-work" aria-labelledby="oss-heading" hidden>
+      <header class="oss-header">
+        <div class="oss-header-title">
+          <h1 id="oss-heading" tabindex="-1">OSS Contributor</h1>
+          <span class="fine muted" id="oss-mode"></span>
+        </div>
+        <div class="oss-switchers">
+          <label for="oss-installation" class="sr-only">Switch factory</label>
+          <select id="oss-installation"></select>
+          <label for="oss-section" class="sr-only">OSS workspace view</label>
+          <select id="oss-section">
+            <option value="queue">Work queue</option>
+            <option value="settings">OSS settings</option>
+            <option value="results">28-day results</option>
+            <option value="access">Permissions</option>
+          </select>
+        </div>
+      </header>
+      <div id="oss-body"></div>
+    </section>
+    <section id="node-work" class="settings node-work" aria-labelledby="node-heading" hidden>
+      <header class="node-header">
+        <div>
+          <h1 id="node-heading" tabindex="-1">Node migration</h1>
+          <span id="node-state" class="status" role="status"></span>
+          <p class="fine muted">Local exercise. Offline checks and demo team inboxes.</p>
+        </div>
+        <div class="settings-factory"><label for="node-installation">Switch factory</label><select id="node-installation"></select></div>
+      </header>
+      <div id="node-body"></div>
+    </section>
+    <section id="wizard" class="settings setup-workspace" aria-labelledby="wizard-heading" hidden>
+      <div id="wizard-body"></div>
+    </section>
+    <section id="settings" class="settings" aria-labelledby="settings-heading" hidden>
+      <h1 id="settings-heading" tabindex="-1">Factory settings</h1>
+      <div class="settings-factory"><label for="settings-installation">Factory</label><select id="settings-installation"></select></div>
+      <section><h2>Appearance</h2>
+        <label for="theme">Theme</label>
+        <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </section>
+      <section data-session-settings><h2>Work access</h2>
+        <p id="settings-admission"></p>
+        <button id="admissions-toggle" type="button">Resume admissions</button>
+        <form id="quota">
+          <label for="quota-value">Budget warning threshold</label>
+          <div class="buttons"><input id="quota-value" type="number" min="0" max="1000000" step="1" required><button type="submit">Save threshold</button></div>
+          <p class="muted fine">Warn when a task has this many spend units or fewer remaining.</p>
+        </form>
+      </section>
+      <section data-session-settings><h2>Models and routes</h2>
+        <p class="muted">The local service sets the approved model for each role.</p>
+        <div id="models"></div>
+        <button id="route-preferences" type="button">Change model preferences</button>
+        <button id="route-access" type="button">Manage route access</button>
+      </section>
+      <section data-session-settings><h2>Task goals</h2><div id="tasks"></div><button id="rule-input" type="button" hidden>Set amount to check</button></section>
+    </section>
+  </div>
+</main>
+
+<dialog id="session-drawer" aria-label="Workspace navigation">
+  <button type="button" id="dismiss-sessions" class="ghost" aria-label="Close sessions">
+    <svg aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+  </button>
+  <div id="drawer-workspace"></div>
+</dialog>
+
+<dialog id="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy">
+  <form id="dialog-form">
+    <h2 id="dialog-title" tabindex="-1"></h2>
+    <p id="dialog-copy" class="muted"></p>
+    <div id="dialog-fields"></div>
+    <p id="dialog-note" class="fine muted"></p>
+    <div class="buttons dialog-actions">
+      <button id="cancel" type="button">Cancel</button>
+      <button id="confirm" class="primary" type="submit"></button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

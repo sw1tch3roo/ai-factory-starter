@@ -18,15 +18,14 @@ class SearchOutcomeTests(unittest.TestCase):
         table.update(changes)
         with tempfile.TemporaryDirectory(prefix="search-outcome-") as directory:
             root = Path(directory)
-            shutil.copyfile(FACTORY, root / "factory.py")
             shutil.copytree(PROFILE / "product", root / "product")
             fixture = root / "product/demo.json"
             demo = json.loads(fixture.read_bytes())
             demo["replacements"][SOURCE] = f"OUTCOMES = {table!r}\n"
             fixture.write_text(json.dumps(demo), encoding="utf-8")
             result = subprocess.run(
-                [sys.executable, "-I", "-S", "-B", "factory.py", "demo"],
-                cwd=root, env={"TMPDIR": directory}, capture_output=True, timeout=15,
+                [sys.executable, "-I", "-S", "-B", str(FACTORY), "--root", str(root), "demo"],
+                cwd=root, env={"TMPDIR": directory, "HOME": directory}, capture_output=True, timeout=15,
             )
         self.assertTrue(result.stdout, result.stderr.decode("utf-8"))
         return result.returncode, json.loads(result.stdout)

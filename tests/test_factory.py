@@ -9,7 +9,7 @@ from textwrap import dedent
 import unittest
 from unittest.mock import patch
 
-import factory
+from factory_engine import starter as factory
 
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -28,7 +28,7 @@ class FactoryTests(unittest.TestCase):
     def copy_template(self, name):
         root = self.sandbox / name
         root.mkdir()
-        for file in ("factory.py", ".gitignore", "README.md", "AGENTS.md", "tests/test_factory.py",
+        for file in (".gitignore", "README.md", "AGENTS.md", "tests/test_factory.py",
                      "docs/lessons.md"):
             if (SOURCE / file).is_file():
                 (root / file).parent.mkdir(exist_ok=True)
@@ -39,8 +39,8 @@ class FactoryTests(unittest.TestCase):
     def cli(self, *args, root=None, error=None, verdict=None):
         root = self.root if root is None else root
         result = subprocess.run(
-            [sys.executable, "-IB", str(root / "factory.py"), *args],
-            cwd=root, env={"TMPDIR": str(self.sandbox)}, capture_output=True,
+            [sys.executable, "-IB", str(SOURCE / "factory.py"), "--root", str(root), *args],
+            cwd=root, env={"TMPDIR": str(self.sandbox), "HOME": str(self.sandbox)}, capture_output=True,
             text=True, timeout=15,
         )
         self.assertEqual(result.returncode, int(error is not None or verdict is not None),
@@ -196,6 +196,7 @@ class FactoryTests(unittest.TestCase):
         self.assertIsNone(task["attempts"][0]["spent"])
         self.assertIn("usage_unknown", task["reason"])
         self.assertEqual(request, self.cli("request", TASK))
+        self.send(self.response(request, {}), "12", error="replay_mismatch")
         packet = self.send(response, "12")
         self.assertEqual(packet["source"], "external")
         self.assertEqual(packet["spent"], 12)
@@ -259,6 +260,24 @@ class FactoryTests(unittest.TestCase):
         self.assertNotEqual(request["revision"], followup["revision"])
         self.assertEqual(followup["limits"]["remaining_spend"], 91)
         self.send(response, "9", error="foreign_response")
+
+    def test_review_rechecks_unavailable_observation_with_unchanged_inputs(self):
+        self.override()
+        marker = self.sandbox / "probe-available"
+        marker.touch()
+        checker = self.root / "product/verify.py"
+        guard = f"from pathlib import Path\nif not Path({str(marker)!r}).exists():\n    raise SystemExit(9)\n"
+        checker.write_text(guard + checker.read_text())
+        packet = self.cli("demo")
+        marker.unlink()
+        status = self.cli("status", TASK)["tasks"][TASK]
+        self.assertEqual(status["verification_freshness"], "historical")
+        self.assertEqual(status["revision"], packet["revision"])
+        self.cli("review", TASK, "--approve", packet["packet_hash"], error="review_mismatch")
+        marker.touch()
+        reviewed = self.cli("review", TASK, "--approve", packet["packet_hash"])
+        self.assertEqual(reviewed["packet_hash"], packet["packet_hash"])
+        self.assertEqual(reviewed["decision"]["value"], "approved")
 
     def test_review_fails_after_base_change(self):
         self.override()
@@ -605,7 +624,7 @@ class FactoryTests(unittest.TestCase):
             }
             Path("response.json").write_text(json.dumps(result), encoding="utf-8")
             """)
-        subprocess.run([sys.executable, "-IB", "-c", agent], check=True, cwd=exchange, env={}, timeout=5)
+        subprocess.run([sys.executable, "-IB", "-c", agent], check=True, cwd=exchange, env={"HOME": str(exchange)}, timeout=5)
         response = str(exchange / "response.json")
         self.cli("submit", response, error="usage_unknown")
         result = self.cli("submit", response, "--spent", "2")
